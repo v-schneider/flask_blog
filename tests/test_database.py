@@ -2,7 +2,7 @@ import sqlite3
 
 import pytest
 
-from flask_blog.db import get_db
+from flask_blog.db_old import get_db
 
 
 def test_get_closedb(app):

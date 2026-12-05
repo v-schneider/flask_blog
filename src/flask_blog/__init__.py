@@ -2,6 +2,9 @@ import os
 
 from flask import Flask
 from flask_bootstrap import Bootstrap5
+from flask_sqlalchemy import SQLAlchemy
+
+db = SQLAlchemy()
 
 
 def create_app(test_config=None):
@@ -11,6 +14,8 @@ def create_app(test_config=None):
     app.config.from_mapping(
         SECRET_KEY="dev", DATABASE=os.path.join(app.instance_path, "flask_blog.sqlite")
     )
+
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///site.db"
 
     if test_config is None:
         # load the instance config, if it exists, when not testing
@@ -27,9 +32,11 @@ def create_app(test_config=None):
     def hello():
         return "Hello, World!"
 
-    from . import db
-
     db.init_app(app)
+
+    from flask_blog.commands import init_db_command
+
+    app.cli.add_command(init_db_command)
 
     from . import auth
 

@@ -2,7 +2,7 @@ from flask import Blueprint, flash, g, redirect, render_template, request, url_f
 from werkzeug.exceptions import abort
 
 from flask_blog.auth import login_required
-from flask_blog.db import get_db
+from flask_blog.db_old import get_db
 
 bp = Blueprint("blog", __name__)
 

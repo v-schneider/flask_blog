@@ -12,7 +12,7 @@ from flask import (
 )
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from flask_blog.db import get_db
+from flask_blog.db_old import get_db
 from flask_blog.forms import LoginForm, RegistrationForm
 
 bp = Blueprint("auth", __name__, url_prefix="/auth")
