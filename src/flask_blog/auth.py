@@ -1,49 +1,54 @@
-import functools
-
+from argon2 import PasswordHasher
+from argon2.exceptions import (
+    HashingError,
+    InvalidHashError,
+    VerificationError,
+    VerifyMismatchError,
+)
 from flask import (
     Blueprint,
     flash,
-    g,
     redirect,
     render_template,
     request,
-    session,
     url_for,
 )
-from werkzeug.security import check_password_hash, generate_password_hash
+from flask_login import login_user, logout_user
+from sqlalchemy.exc import IntegrityError
 
-from flask_blog.db_old import get_db
+from flask_blog import db
 from flask_blog.forms import LoginForm, RegistrationForm
+from flask_blog.models import User
 
 bp = Blueprint("auth", __name__, url_prefix="/auth")
+
+ph = PasswordHasher()
 
 
 @bp.route("/register", methods=("GET", "POST"))
 def register():
     form = RegistrationForm()
     if form.validate_on_submit():
-        username = request.form["username"]
-        password = request.form["password"]
-        db = get_db()
         error = None
 
-        if not username:
-            error = "Username is required."
-        elif not password:
-            error = "Password is required."
-
-        if error is None:
-            try:
-                db.execute(
-                    "INSERT INTO user (username, password) VALUES (?, ?)",
-                    (username, generate_password_hash(password)),
-                )
-                db.commit()
-            except db.IntegrityError:
-                error = f"User {username} is already registered."
-            else:
-                flash(f"Account created for {form.username.data}!", "success")
-                return redirect(url_for("auth.login"))
+        try:
+            hashed_password = ph.hash(form.password.data)  # type: ignore
+            user = User(
+                username=form.username.data,  # type: ignore
+                email=form.email.data,  # type: ignore
+                password=hashed_password,
+            )
+            db.session.add(user)
+            db.session.commit()
+        except HashingError:
+            error = "An unexpected error occurred. Please try again."
+        except IntegrityError:
+            error = "Unable to complete registration. Please try again."
+        else:
+            flash(
+                "Your account has been created. You are now able to login.", "success"
+            )
+            return redirect(url_for("auth.login"))
 
         flash(error, "danger")
 
@@ -54,25 +59,22 @@ def register():
 def login():
     form = LoginForm()
     if form.validate_on_submit():
-        username = request.form["username"]
-        password = request.form["password"]
-        db = get_db()
         error = None
+        user = db.session.scalar(
+            db.select(User).where(User.username == form.username.data)
+        )
 
-        user = db.execute(
-            "SELECT * FROM user WHERE username = ?", (username,)
-        ).fetchone()
-
-        if user is None:
-            error = "Incorrect username."
-        elif not check_password_hash(user["password"], password):
-            error = "Incorrect password."
-
-        if error is None:
-            session.clear()
-            session["user_id"] = user["id"]  # type: ignore
-            flash("You have been loggen in!", "success")
-            return redirect(url_for("index"))
+        try:
+            if user and ph.verify(user.password, form.password.data):  # type: ignore
+                login_user(user, remember=form.remember.data)
+                next_page = request.args.get("next")
+                return redirect(next_page) if next_page else redirect(url_for("index"))
+            else:
+                error = "Login Unsuccessful. Please check username and password."
+        except VerifyMismatchError:
+            error = "Login Unsuccessful. Please check username and password."
+        except InvalidHashError, VerificationError:
+            error = "An unexpected error occurred. Please try again."
 
         flash(error, "danger")
 
@@ -81,28 +83,5 @@ def login():
 
 @bp.route("/logout")
 def logout():
-    session.clear()
+    logout_user()
     return redirect(url_for("index"))
-
-
-@bp.before_app_request
-def load_logged_in_user():
-    user_id = session.get("user_id")
-
-    if user_id is None:
-        g.user = None
-    else:
-        g.user = (
-            get_db().execute("SELECT * FROM user WHERE id = ?", (user_id,)).fetchone()
-        )
-
-
-def login_required(view):
-    @functools.wraps(view)
-    def wrapped_view(**kwargs):
-        if g.user is None:
-            return redirect(url_for("auth.login"))
-
-        return view(**kwargs)
-
-    return wrapped_view
