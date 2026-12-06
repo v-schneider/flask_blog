@@ -1,3 +1,4 @@
+import logging
 import os
 
 from flask import Flask
@@ -32,6 +33,18 @@ def create_app(test_config=None):
     def hello():
         return "Hello, World!"
 
+    # logger
+    handler = logging.StreamHandler()
+    handler.setFormatter(
+        logging.Formatter("%(asctime)s:%(levelname)s:%(name)s:%(message)s")
+    )
+
+    app_logger = logging.getLogger(__name__)
+    app_logger.setLevel(logging.INFO)
+    app_logger.addHandler(handler)
+    app_logger.propagate = False
+
+    # init app with sqlalchemy
     db.init_app(app)
 
     from flask_blog.commands import init_db_command
