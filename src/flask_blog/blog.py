@@ -1,7 +1,7 @@
 from flask import Blueprint, flash, g, redirect, render_template, request, url_for
+from flask_login import login_required
 from werkzeug.exceptions import abort
 
-from flask_blog.auth import login_required
 from flask_blog.db_old import get_db
 
 bp = Blueprint("blog", __name__)
@@ -16,6 +16,17 @@ def index():
         " ORDER BY created DESC"
     ).fetchall()
     return render_template("blog/index.html", posts=posts)
+
+
+@bp.route("/account")
+@login_required
+def account():
+    return render_template("blog/account.html")
+
+
+@bp.route("/about")
+def about():
+    return render_template("blog/about.html")
 
 
 @bp.route("/create", methods=("GET", "POST"))
