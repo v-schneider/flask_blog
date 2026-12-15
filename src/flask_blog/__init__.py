@@ -60,7 +60,7 @@ def create_app(test_config=None):
     app.cli.add_command(init_db_command)
 
     login_manager.init_app(app)
-    login_manager.login_view = "auth.login"  # type: ignore
+    login_manager.login_view = "auth.login"
     login_manager.login_message_category = "info"
 
     from . import auth
