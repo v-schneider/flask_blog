@@ -29,14 +29,11 @@ ph = PasswordHasher()
 def register():
     form = RegistrationForm()
     if form.validate_on_submit():
-        error = None
-
         try:
-            hashed_password = ph.hash(form.password.data)  # type: ignore
             user = User(
-                username=form.username.data,  # type: ignore
-                email=form.email.data,  # type: ignore
-                password=hashed_password,
+                username=form.username.data,
+                email=form.email.data,
+                password=ph.hash(form.password.data),
             )
             db.session.add(user)
             db.session.commit()
@@ -59,13 +56,12 @@ def register():
 def login():
     form = LoginForm()
     if form.validate_on_submit():
-        error = None
         user = db.session.scalar(
             db.select(User).where(User.username == form.username.data)
         )
 
         try:
-            if user and ph.verify(user.password, form.password.data):  # type: ignore
+            if user and ph.verify(user.password, form.password.data):
                 login_user(user, remember=form.remember.data)
                 next_page = request.args.get("next")
                 return redirect(next_page) if next_page else redirect(url_for("index"))
