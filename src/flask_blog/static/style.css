@@ -13,3 +13,14 @@
     background-color: #1B263B;
     border-color: #1B263B;
 }
+
+.post-title {
+    color: #1B263B;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.post-title:hover {
+    color: #607794;
+    text-decoration: none;
+}
