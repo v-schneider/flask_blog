@@ -1,10 +1,11 @@
 .navbar {
     background-color: #1B263B;
-}
+}    
 
 .btn-outline-custom {
     color: #1B263B;
     border-color: #1B263B;
+    background-color: #fff;
 }
 
 .btn-outline-custom:hover,
