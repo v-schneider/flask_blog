@@ -1,15 +1,24 @@
-{% macro render_field(field) %}
+{% macro render_field(field, help_text=None) %}
     {{ field.label(class="form-label") }}
 
+    {% set classes = "form-control form-control-lg" %}
     {% if field.errors %}
-        {{ field(class="form-control form-control-lg is-invalid") }}
+        {% set classes = classes ~ " is-invalid" %}
+    {% endif %}
 
+    {% if help_text %}
+        {{ field(class=classes, aria_describedby=field.id ~ "-help-text") }}
+        <div id="{{ field.id }}-help-text" class="form-text">{{ help_text }}</div>
+    {% else %}
+        {{ field(class=classes) }}
+    {% endif %}
+
+    {% if field.errors %}
         <div class="invalid-feedback">
             {% for error in field.errors %}
                 <span>{{ error }}</span>
             {% endfor %}
         </div>
-    {% else %}
-        {{ field(class="form-control form-control-lg") }}
     {% endif %}
+ 
 {% endmacro %}

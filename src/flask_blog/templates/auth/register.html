@@ -14,7 +14,7 @@
                 {{ render_field(form.email)}}
             </div>
             <div class="mb-3">
-                {{ render_field(form.password) }}
+                {{ render_field(form.password, help_text="Your password must be at least 8 characters long.") }}
             </div>
             <div class="mb-3">
                 {{ render_field(form.confirm_password) }}
