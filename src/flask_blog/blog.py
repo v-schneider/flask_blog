@@ -3,6 +3,7 @@ from flask_login import current_user, login_required
 from werkzeug.exceptions import abort
 
 from flask_blog.db_old import get_db
+from flask_blog.forms import UpdateAccountForm
 
 bp = Blueprint("blog", __name__)
 
@@ -18,14 +19,17 @@ def index():
     return render_template("blog/index.html", title="Posts", posts=posts)
 
 
-@bp.route("/account")
+@bp.route("/account", methods=("GET", "POST"))
 @login_required
 def account():
+    form = UpdateAccountForm()
     image_file = url_for(
         "static", filename=f"profile_pictures/{current_user.image_file}"
     )
     print(image_file)
-    return render_template("blog/account.html", title="Account", image_file=image_file)
+    return render_template(
+        "blog/account.html", title="Account", form=form, image_file=image_file
+    )
 
 
 @bp.route("/about")

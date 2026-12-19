@@ -1,8 +1,10 @@
+{% from "macros.html" import render_field %}
+
 {% extends "base.html" %}
 
 {% block content %}
     <div class="card card-body">
-        <div class="d-flex">
+        <div class="d-flex mb-3">
             <div class="flex-shrink-0">
                 <img class="rounded-circle account-image img-fluid" src="{{ image_file }}" alt="profile picture">
             </div>
@@ -11,5 +13,20 @@
                 <p class="text-secondary">{{ current_user.email }}</p>
             </div>
         </div>
+        <form method="post" class="my-2" novalidate>
+            {{ form.hidden_tag() }}
+            <fieldset>
+                <legend class="border-bottom mb-4">{{ title }} Information</legend>
+                <div class="mb-3">
+                    {{ render_field(form.username) }}
+                </div>
+                <div class="mb-3">
+                    {{ render_field(form.email)}}
+                </div>
+                <div>
+                    {{ form.submit(class="btn btn-outline-custom") }}
+                </div>
+            </fieldset>
+        </form>
     </div>
 {% endblock %}
