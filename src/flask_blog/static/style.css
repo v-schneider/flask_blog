@@ -1,9 +1,5 @@
 .navbar {
     background-color: #1B263B;
-}    
-
-form {
-    background-color: rgba(0, 0, 0, 0.03);
 }
 
 .btn-outline-custom {
@@ -20,6 +16,6 @@ form {
 }
 
 .account-image {
-  height: 125px;
-  width: 125px;
+  max-height: 125px;
+  max-width: 125px;
 }

@@ -49,7 +49,7 @@ def register():
 
         flash(error, "danger")
 
-    return render_template("auth/register.html", form=form)
+    return render_template("auth/register.html", title="Register", form=form)
 
 
 @bp.route("/login", methods=("GET", "POST"))
@@ -74,7 +74,7 @@ def login():
 
         flash(error, "danger")
 
-    return render_template("auth/login.html", form=form)
+    return render_template("auth/login.html", title="Login", form=form)
 
 
 @bp.route("/logout")

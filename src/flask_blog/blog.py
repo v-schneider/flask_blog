@@ -30,7 +30,7 @@ def account():
 
 @bp.route("/about")
 def about():
-    return render_template("blog/about.html")
+    return render_template("blog/about.html", title="About")
 
 
 @bp.route("/create", methods=("GET", "POST"))
@@ -50,7 +50,7 @@ def create():
             db = get_db()
             db.execute(
                 "INSERT INTO post (title, body, author_id) VALUES (?, ?, ?)",
-                (title, body, g.user["id"]),
+                (title, body, current_user.id),
             )
             db.commit()
             return redirect(url_for("blog.index"))
