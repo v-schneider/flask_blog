@@ -13,7 +13,7 @@
                 <p class="text-secondary">{{ current_user.email }}</p>
             </div>
         </div>
-        <form method="post" class="my-2" novalidate>
+        <form method="post" class="my-2" novalidate enctype="multipart/form-data">
             {{ form.hidden_tag() }}
             <fieldset>
                 <legend class="border-bottom mb-4">{{ title }} Information</legend>
@@ -22,6 +22,9 @@
                 </div>
                 <div class="mb-3">
                     {{ render_field(form.email)}}
+                </div>
+                <div class="mb-3">
+                    {{ render_field(form.picture)}}
                 </div>
                 <div>
                     {{ form.submit(class="btn btn-outline-custom") }}
