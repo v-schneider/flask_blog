@@ -12,6 +12,7 @@ from flask import (
     url_for,
 )
 from flask_login import current_user, login_required
+from PIL import Image
 from werkzeug.exceptions import abort
 
 from flask_blog import db
@@ -37,7 +38,10 @@ def save_picture(form_picture):
     _, file_extension = os.path.splitext(form_picture.filename)
     name = random_hex + file_extension
     path = os.path.join(current_app.root_path, "static/profile_pictures", name)
-    form_picture.save(path)
+    size = (125, 125)
+    i = Image.open(form_picture)
+    i.thumbnail(size)
+    i.save(path)
     return name
 
 

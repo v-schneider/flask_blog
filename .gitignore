@@ -13,3 +13,7 @@ instance/
 
 # Virtual environments
 .venv
+
+# Ignore all profile pictures except default.svg
+src/flask_blog/static/profile_pictures/*
+!src/flask_blog/static/profile_pictures/default.svg
