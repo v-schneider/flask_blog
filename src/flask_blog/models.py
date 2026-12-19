@@ -18,7 +18,7 @@ class User(db.Model, UserMixin):  # ty: ignore[unsupported-base]
     email: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
     password: Mapped[str] = mapped_column(String(225), nullable=False)
     image_file: Mapped[str] = mapped_column(
-        String(20), nullable=False, default="default.jpg"
+        String(20), nullable=False, default="default.svg"
     )
     posts: Mapped[list[Post]] = relationship(back_populates="author")
 

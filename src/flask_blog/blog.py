@@ -1,5 +1,5 @@
 from flask import Blueprint, flash, g, redirect, render_template, request, url_for
-from flask_login import login_required
+from flask_login import current_user, login_required
 from werkzeug.exceptions import abort
 
 from flask_blog.db_old import get_db
@@ -15,13 +15,17 @@ def index():
         " FROM post p JOIN user u ON p.author_id = u.id"
         " ORDER BY created DESC"
     ).fetchall()
-    return render_template("blog/index.html", posts=posts)
+    return render_template("blog/index.html", title="Posts", posts=posts)
 
 
 @bp.route("/account")
 @login_required
 def account():
-    return render_template("blog/account.html")
+    image_file = url_for(
+        "static", filename=f"profile_pictures/{current_user.image_file}"
+    )
+    print(image_file)
+    return render_template("blog/account.html", title="Account", image_file=image_file)
 
 
 @bp.route("/about")

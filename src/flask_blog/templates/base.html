@@ -12,7 +12,7 @@
                 {{ render_static('css', 'style.css') }}
             {% endblock %}
 
-            <title class="text-primary">{% block title %}{% endblock %} - my blog</title>
+            <title class="text-primary">{% block title %}{{ title }}{% endblock %} - my blog</title>
         {% endblock %}
     </head>
     <body>

@@ -1,4 +1,15 @@
 {% extends "base.html" %}
+
 {% block content %}
-    <h1>{{ current_user.username }}</h1>
+    <div class="card my-3">
+        <div class="card-body d-flex">
+            <div class="flex-shrink-0">
+                <img class="rounded-circle account-image img-fluid" src="{{ image_file }}" alt="profile picture">
+            </div>
+            <div class="flex-grow-1 ms-3">
+                <h2>{{ current_user.username }}</h2>
+                <p class="text-secondary">{{ current_user.email }}</p>
+            </div>
+        </div>
+    </div>
 {% endblock %}

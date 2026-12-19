@@ -18,3 +18,8 @@ form {
     background-color: #1B263B;
     border-color: #1B263B;
 }
+
+.account-image {
+  height: 125px;
+  width: 125px;
+}
