@@ -2,6 +2,7 @@ from flask import Blueprint, flash, g, redirect, render_template, request, url_f
 from flask_login import current_user, login_required
 from werkzeug.exceptions import abort
 
+from flask_blog import db
 from flask_blog.db_old import get_db
 from flask_blog.forms import UpdateAccountForm
 
@@ -23,10 +24,19 @@ def index():
 @login_required
 def account():
     form = UpdateAccountForm()
+    if form.validate_on_submit():
+        current_user.username = form.username.data
+        current_user.email = form.email.data
+        db.session.commit()
+        flash("Your account has been updated!", "success")
+        return redirect(url_for("blog.account"))
+    elif request.method == "GET":
+        form.username.data = current_user.username
+        form.email.data = current_user.email
+
     image_file = url_for(
         "static", filename=f"profile_pictures/{current_user.image_file}"
     )
-    print(image_file)
     return render_template(
         "blog/account.html", title="Account", form=form, image_file=image_file
     )
