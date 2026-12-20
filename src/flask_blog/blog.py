@@ -38,7 +38,7 @@ def save_picture(form_picture):
     file_extension = Path(form_picture.filename).suffix
     name = random_hex + file_extension
     if current_app.static_folder is None:
-        raise RuntimeError("Static folder is not configured")
+        raise RuntimeError("Static folder does not exist")
     path = Path(current_app.static_folder) / "profile_pictures" / name
     with Image.open(form_picture) as i:
         i.thumbnail((125, 125))
