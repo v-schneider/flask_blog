@@ -1,4 +1,3 @@
-import os
 import secrets
 from pathlib import Path
 
@@ -36,7 +35,7 @@ def index():
 
 def save_picture(form_picture):
     random_hex = secrets.token_hex(8)
-    _, file_extension = os.path.splitext(form_picture.filename)
+    file_extension = Path(form_picture.filename).suffix
     name = random_hex + file_extension
     if current_app.static_folder is None:
         raise RuntimeError("Static folder is not configured")
@@ -44,7 +43,6 @@ def save_picture(form_picture):
     with Image.open(form_picture) as i:
         i.thumbnail((125, 125))
         i.save(path)
-        print()
     return name
 
 
