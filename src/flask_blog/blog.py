@@ -52,10 +52,25 @@ def account():
     form = UpdateAccountForm()
     if form.validate_on_submit():
         if form.picture.data:
-            current_user.image_file = save_picture(form.picture.data)
+            # Save the new picture and remove the old one
+            new_picture = save_picture(form.picture.data)
+            if current_user.image_file != "default.svg":
+                if current_app.static_folder is None:
+                    raise RuntimeError("Static folder does not exist")
+
+                old_picture = (
+                    Path(current_app.static_folder)
+                    / "profile_pictures"
+                    / current_user.image_file
+                )
+
+                if old_picture.exists():
+                    old_picture.unlink()
+
+                current_user.image_file = new_picture
+
         current_user.username = form.username.data
         current_user.email = form.email.data
-        current_user.picture = form.picture.data
         db.session.commit()
         flash("Your account has been updated!", "success")
         return redirect(url_for("blog.account"))
