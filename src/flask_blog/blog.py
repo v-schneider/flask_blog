@@ -1,5 +1,6 @@
 import os
 import secrets
+from pathlib import Path
 
 from flask import (
     Blueprint,
@@ -37,10 +38,13 @@ def save_picture(form_picture):
     random_hex = secrets.token_hex(8)
     _, file_extension = os.path.splitext(form_picture.filename)
     name = random_hex + file_extension
-    path = os.path.join(current_app.root_path, "static/profile_pictures", name)
+    if current_app.static_folder is None:
+        raise RuntimeError("Static folder is not configured")
+    path = Path(current_app.static_folder) / "profile_pictures" / name
     with Image.open(form_picture) as i:
         i.thumbnail((125, 125))
         i.save(path)
+        print()
     return name
 
 
