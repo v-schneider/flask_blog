@@ -37,9 +37,7 @@ def save_picture(form_picture):
     random_hex = secrets.token_hex(8)
     file_extension = Path(form_picture.filename).suffix
     name = random_hex + file_extension
-    if current_app.static_folder is None:
-        raise RuntimeError("Static folder does not exist")
-    path = Path(current_app.static_folder) / "profile_pictures" / name
+    path = Path(current_app.root_path) / "static" / "profile_pictures" / name
     with Image.open(form_picture) as i:
         i.thumbnail((125, 125))
         i.save(path)
@@ -55,11 +53,9 @@ def account():
             # Save the new picture and remove the old one
             new_picture = save_picture(form.picture.data)
             if current_user.image_file != "default.svg":
-                if current_app.static_folder is None:
-                    raise RuntimeError("Static folder does not exist")
-
                 old_picture = (
-                    Path(current_app.static_folder)
+                    Path(current_app.root_path)
+                    / "static"
                     / "profile_pictures"
                     / current_user.image_file
                 )
