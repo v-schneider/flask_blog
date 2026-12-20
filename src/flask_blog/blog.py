@@ -38,10 +38,9 @@ def save_picture(form_picture):
     _, file_extension = os.path.splitext(form_picture.filename)
     name = random_hex + file_extension
     path = os.path.join(current_app.root_path, "static/profile_pictures", name)
-    size = (125, 125)
-    i = Image.open(form_picture)
-    i.thumbnail(size)
-    i.save(path)
+    with Image.open(form_picture) as i:
+        i.thumbnail((125, 125))
+        i.save(path)
     return name
 
 
